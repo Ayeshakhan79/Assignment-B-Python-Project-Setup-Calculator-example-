@@ -24,100 +24,182 @@ class Recursion:
         """
 
     def sum(self, _numbers) -> int:
-        """
-        Return sum of numbers using recursion.
-        Follow steps:
-        1. Return 0 for an empty list of numbers.
-        2. Split the problem by removing the first number `n1` from the list leaving `r` as remaining list (sub-problem).
-        3. Invoke `sum(r)` recursively on the remaining list.
-        4. Combine the result for the sub-problem with the first number `n1`: `return n1 + sum(r)`.
-        """
-        # your code
-        return 0
+        if len(_numbers) == 0:
+            return 0
 
+        first = _numbers[0]
+        remaining = _numbers[1:]
+
+        return first + self.sum(remaining)
 
     def fib(self, _n) -> int:
         """
         Return value of n-th Fibonacci number.
-        - input: n=8
-        - output: 21
         """
-        # your code
-        return 0
+        if _n == 0:
+            return 0
+        if _n == 1:
+            return 1
+
+        return self.fib(_n - 1) + self.fib(_n - 2)
 
 
     def fib_memo(self, _n, memo=None) -> int:
-        """
-        Return value of n-th Fibonacci number using memoization.
-        - input: n=8
-        - output: 21
-        """
-        # your code
-        return 0
+        if _n == 0:
+            return 0
+        if _n == 1:
+            return 1
+
+        if memo is None:
+            memo = {}
+
+        if _n in memo:
+            return memo[_n]
+
+        memo[_n] = self.fib_memo(_n - 1, memo) + self.fib_memo(_n - 2, memo)
+
+        return memo[_n]
 
 
     def fib_gen(self, _n):
         """
-        Return a generator object that yields two lists, one with n and the
-        other with corresponding fib(n).
-        input: n=16
-        output: generator object that produces:
-        .. code-block:: ([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16],
-        .. code-block::  [0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 377, 610, 987])
+        Return a generator object that yields two lists:
+        one with n and the other with corresponding fib(n).
         """
-        # your code
-        yield ([], [])
+        numbers = list(range(_n + 1))
+        fibonacci = [self.fib(i) for i in numbers]
+
+        yield (numbers, fibonacci)
+
+
 
 
     def perm(self, _numbers) -> list:
-        """
-        Return permutation (all possible arrangements) for a given input list.
-        - input: [1, 2, 3]
-        - output: [[1, 2, 3], [1, 3, 2], [2, 1, 3], [2, 3, 1], [3, 1, 2], [3, 2, 1]]
-        """
-        # your code
-        return []
+        res = []
+
+        # Base case: empty list
+        if len(_numbers) == 0:
+            return [[]]
+
+        # Try each number as the first element
+        for i in range(len(_numbers)):
+            first = _numbers[i]
+            remaining = _numbers[:i] + _numbers[i+1:]
+
+            # Recursively find permutations of remaining numbers
+            sub_permutations = self.perm(remaining)
+
+            # Add first number to each result
+            for p in sub_permutations:
+                res.append([first] + p)
+
+        return res
+
+
 
 
     def pset(self, _numbers) -> list:
-        """
-        Return powerset (set of all subsets) for a given input list.
-        - input: [1, 2, 3]
-        - output: powerset, [[], [1], [2], [1, 2], [3], [1, 3], [2, 3], [1, 2, 3]]
-        """
-        # your code
-        return []
+        res = []
+
+        # Base case: empty list
+        if len(_numbers) == 0:
+            return [[]]
+
+        # Remove the first number
+        first = _numbers[0]
+        remaining = _numbers[1:]
+
+        # Find subsets of the remaining numbers
+        sub_sets = self.pset(remaining)
+
+        # Keep existing subsets
+        res = sub_sets.copy()
+
+        # Add the first number to each subset
+        for subset in sub_sets:
+            res.append([first] + subset)
+
+        return res
 
 
     def find(self, _numbers, match_func) -> list:
-        """
-        Return list of elements n for which match_func(n) evaluates True.
-        """
-        # your code
-        return []
+        res = []
+
+        for number in _numbers:
+            if match_func(number):
+                res.append(number)
+
+        return res
 
 
-    def find_adjacent(self, pair, _numbers, _i=0) -> list:
-        """
-        Return list of indexes of adjacent numbers in _numbers.
-        """
-        # your code
-        return []
+    def find_adjacent(self, pair, _numbers) -> list:
+        res = []
+
+        for i in range(len(_numbers) - 1):
+            if _numbers[i] == pair[0] and _numbers[i + 1] == pair[1]:
+                res.append(i)
+
+        return res
 
 
     def find_pairs(self, n, _numbers) -> list:
-        """
-        Return list of pairs from _numbers that add to n,
-        any pair, any order, no duplicates.
-        """
-        # your code
-        return []
+        res = []
+
+        for i in range(len(_numbers)):
+            for j in range(i + 1, len(_numbers)):
+                if _numbers[i] + _numbers[j] == n:
+                    pair = sorted([_numbers[i], _numbers[j]])
+
+                    if pair not in res:
+                        res.append(pair)
+
+        return res
+
+ 
+    # def find_all_sums(self, n, _numbers) -> list:
+    #     res = []
+
+    #     # Generate all possible subsets
+    #     combinations = self.pset(_numbers)
+
+    #     # Keep only subsets whose sum equals n
+    #     for combination in combinations:
+    #         if sum(combination) == n:
+    #             res.append(combination)
+
+    #     return res
+
+
+
 
 
     def find_all_sums(self, n, _numbers) -> list:
-        """
-        Return all combinations of numbers in _numbers that add to n,
-        (any pair, any order, no duplicates).
-        """
-        # your code
-        return []
+        if n <= 0:
+            return []
+        res = []
+
+        current = []
+
+        def search(index, total):
+            if total == n:
+                res.append(current.copy())
+                return
+
+            if total > n or index == len(_numbers):
+                return
+
+            # Include the current number
+            current.append(_numbers[index])
+            search(index + 1, total + _numbers[index])
+
+            # Backtrack
+            current.pop()
+
+            # Skip the current number
+            search(index + 1, total)
+
+        search(0, 0)
+
+        res.sort(key=lambda x: (len(x), x[0]))
+
+        return res
